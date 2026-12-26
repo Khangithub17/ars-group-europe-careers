@@ -1,1 +1,68 @@
-# ars-group-europe-careers
+# A.R.S Group — Europe Careers
+
+Responsive recruitment portal and protected administration dashboard, with country-wise European job enquiries, agency directory, candidate enquiry tracking, and persistent database-backed content management.
+
+## Included
+
+- Responsive frontend: home, Europe Jobs, individual country pages, recruitment agency directory, contact, privacy and enquiry tracking.
+- Password-protected admin: create/edit/delete/hide jobs, countries and agencies; website content and contact settings; enquiry review, statuses, export.
+- Changes save to Cloudflare D1 and visible tabs refresh automatically (about every 3 seconds).
+- Enquiries and consent persist before email delivery. Optional standalone email notification uses Resend's HTTP API; failed/unconfigured notifications remain queued and a scheduled Worker retry runs every five minutes.
+- Current **published** catalog snapshot; no applicant data, production credentials, secret keys or hosted-site identifiers.
+
+## Run locally
+
+Requires Node.js 22.13+ and npm. Install from the committed lockfile:
+
+```sh
+npm ci
+cp .dev.vars.example .dev.vars
+```
+
+Edit the untracked `.dev.vars` file. Set ADMIN_USERNAME, a strong ADMIN_PASSWORD and a unique ADMIN_SESSION_SECRET (generate with `openssl rand -hex 32`). Do **not** commit actual passwords. Local email is optional; leave the provider variables unset during development.
+
+```sh
+npm run typecheck
+npm run build
+npm run db:migrate:local
+npm start
+```
+
+Open the local URL printed by Wrangler and go to /admin. Use the credentials you configured. Build + local migrations create the actual application and database; do not open an HTML file directly. The local D1 database and any records in it are separate from production.
+
+## Deploy independently (Cloudflare Workers + D1)
+
+GitHub Pages is static-only and cannot run the admin APIs or database. This application uses a Worker and D1; the Hostinger domain can point to the deployed Worker/custom domain. Do not overwrite a working site's DNS until your new deployment is tested.
+
+1. Authenticate Wrangler with your own Cloudflare account using `npx wrangler login`.
+2. Create your own D1 database: `npx wrangler d1 create ars-group-europe-careers-db`. Record the returned database UUID.
+3. In your shell, set `D1_DATABASE_ID` to the returned UUID and optionally `D1_DATABASE_NAME` and `CLOUDFLARE_WORKER_NAME`. Run `npm run build`. The generated Worker config contains the chosen database ID.
+4. Use `npm run db:migrate:remote` to apply versioned migrations. Check the database name/ID before confirming.
+5. Set the production variables securely through Cloudflare Workers secrets, e.g.:
+   - `npx wrangler secret put ADMIN_USERNAME --config dist/server/wrangler.json`
+   - `npx wrangler secret put ADMIN_PASSWORD --config dist/server/wrangler.json`
+   - `npx wrangler secret put ADMIN_SESSION_SECRET --config dist/server/wrangler.json`
+   - `npx wrangler secret put PUBLIC_SITE_URL --config dist/server/wrangler.json`
+   Choose a new strong production password and separate random session key. Set PUBLIC_SITE_URL to your HTTPS website origin.
+6. Run `npm run deploy`. Configure the custom domain using Cloudflare's dashboard and preserve your email DNS records.
+
+### Email delivery
+
+For the separate deployment, create a Resend account/API key and verify your sending domain. Securely configure the following Worker secrets using the same Wrangler command:
+
+| Variable | Purpose |
+| --- | --- |
+| RESEND_API_KEY | Email provider API key |
+| EMAIL_FROM | Verified sender address (e.g. ARS Group <notifications@your-domain>) |
+| ENQUIRY_NOTIFICATION_EMAIL | Owner's actual notification inbox |
+| PUBLIC_SITE_URL | HTTPS origin used in administrative email links |
+
+If these values are not configured, enquiries are still saved and appear as queued in the admin panel. After configuration, the Worker attempts immediate delivery on new form requests and retries pending emails on its five-minute schedule. Provider acceptance is not proof the message reached the inbox; check provider logs and delivery status. Do not reuse the original hosted site's automatic Gmail notification system for the standalone deployment; the original live site has not been changed.
+
+## Verification
+
+`npm run typecheck` checks the TS code. `npm run build` generates the deployable Worker and client bundle. `npm run db:migrate:local` applies schema migrations and `npm test` runs the isolated Worker/D1 smoke test. The smoke test uses fake credentials and mock candidate details only and does not send email or touch production.
+
+This repository deliberately excludes live D1 enquiry records, local runtime state, provider secrets and production passwords. Store backups privately. The agency list is a research directory, not a sponsorship or licensing guarantee.
+
+The source for this independent hosting copy is adapted from the published ARS Group portal; the original hosted site remains separate.

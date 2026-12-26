@@ -1,0 +1,340 @@
+{
+  "countries": [
+    {
+      "id": "slovenia",
+      "name": "Slovenia",
+      "flag": "🇸🇮",
+      "region": "EU / Schengen",
+      "summary": "Skilled trades and technical roles",
+      "active": true
+    },
+    {
+      "id": "poland",
+      "name": "Poland",
+      "flag": "🇵🇱",
+      "region": "EU / Schengen",
+      "summary": "Warehouse, production and logistics",
+      "active": true
+    },
+    {
+      "id": "croatia",
+      "name": "Croatia",
+      "flag": "🇭🇷",
+      "region": "EU / Schengen",
+      "summary": "Hospitality, trades and logistics",
+      "active": true
+    },
+    {
+      "id": "serbia",
+      "name": "Serbia",
+      "flag": "🇷🇸",
+      "region": "Non-EU / Non-Schengen",
+      "summary": "Production, construction and services",
+      "active": true
+    },
+    {
+      "id": "germany",
+      "name": "Germany",
+      "flag": "🇩🇪",
+      "region": "EU / Schengen",
+      "summary": "Engineering, skilled and technical roles",
+      "active": true
+    },
+    {
+      "id": "czechia",
+      "name": "Czechia",
+      "flag": "🇨🇿",
+      "region": "EU / Schengen",
+      "summary": "Manufacturing and operations",
+      "active": true
+    },
+    {
+      "id": "denmark",
+      "name": "Denmark",
+      "flag": "🇩🇰",
+      "region": "EU / Schengen",
+      "summary": "Logistics, production and skilled roles",
+      "active": true
+    },
+    {
+      "id": "hungary",
+      "name": "Hungary",
+      "flag": "🇭🇺",
+      "region": "EU / Schengen",
+      "summary": "Manufacturing and logistics",
+      "active": true
+    },
+    {
+      "id": "slovakia",
+      "name": "Slovakia",
+      "flag": "🇸🇰",
+      "region": "EU / Schengen",
+      "summary": "Production and technical roles",
+      "active": true
+    },
+    {
+      "id": "austria",
+      "name": "Austria",
+      "flag": "🇦🇹",
+      "region": "EU / Schengen",
+      "summary": "Industrial and hospitality roles",
+      "active": true
+    },
+    {
+      "id": "italy",
+      "name": "Italy",
+      "flag": "🇮🇹",
+      "region": "EU / Schengen",
+      "summary": "Manufacturing and services",
+      "active": true
+    },
+    {
+      "id": "lithuania",
+      "name": "Lithuania",
+      "flag": "🇱🇹",
+      "region": "European destination",
+      "summary": "Logistics and production",
+      "active": true
+    },
+    {
+      "id": "latvia",
+      "name": "Latvia",
+      "flag": "🇱🇻",
+      "region": "European destination",
+      "summary": "Logistics and manufacturing",
+      "active": true
+    },
+    {
+      "id": "estonia",
+      "name": "Estonia",
+      "flag": "🇪🇪",
+      "region": "European destination",
+      "summary": "Technical and service roles",
+      "active": true
+    },
+    {
+      "id": "bulgaria",
+      "name": "Bulgaria",
+      "flag": "🇧🇬",
+      "region": "European destination",
+      "summary": "Manufacturing and hospitality",
+      "active": true
+    },
+    {
+      "id": "portugal",
+      "name": "Portugal",
+      "flag": "🇵🇹",
+      "region": "European destination",
+      "summary": "Hospitality and production",
+      "active": true
+    },
+    {
+      "id": "netherlands",
+      "name": "Netherlands",
+      "flag": "🇳🇱",
+      "region": "European destination",
+      "summary": "Logistics and technical roles",
+      "active": true
+    },
+    {
+      "id": "finland",
+      "name": "Finland",
+      "flag": "🇫🇮",
+      "region": "European destination",
+      "summary": "Industry and skilled roles",
+      "active": true
+    },
+    {
+      "id": "sweden",
+      "name": "Sweden",
+      "flag": "🇸🇪",
+      "region": "European destination",
+      "summary": "Engineering and manufacturing",
+      "active": true
+    },
+    {
+      "id": "norway",
+      "name": "Norway",
+      "flag": "🇳🇴",
+      "region": "European destination",
+      "summary": "Technical and services",
+      "active": true
+    },
+    {
+      "id": "belgium",
+      "name": "Belgium",
+      "flag": "🇧🇪",
+      "region": "European destination",
+      "summary": "Logistics and engineering",
+      "active": true
+    },
+    {
+      "id": "france",
+      "name": "France",
+      "flag": "🇫🇷",
+      "region": "European destination",
+      "summary": "Manufacturing and hospitality",
+      "active": true
+    },
+    {
+      "id": "spain",
+      "name": "Spain",
+      "flag": "🇪🇸",
+      "region": "European destination",
+      "summary": "Hospitality and industry",
+      "active": true
+    },
+    {
+      "id": "greece",
+      "name": "Greece",
+      "flag": "🇬🇷",
+      "region": "European destination",
+      "summary": "Hospitality and services",
+      "active": true
+    },
+    {
+      "id": "malta",
+      "name": "Malta",
+      "flag": "🇲🇹",
+      "region": "European destination",
+      "summary": "Hospitality and operations",
+      "active": true
+    },
+    {
+      "id": "cyprus",
+      "name": "Cyprus",
+      "flag": "🇨🇾",
+      "region": "European destination",
+      "summary": "Hospitality and services",
+      "active": true
+    },
+    {
+      "id": "ireland",
+      "name": "Ireland",
+      "flag": "🇮🇪",
+      "region": "European destination",
+      "summary": "Logistics and professional roles",
+      "active": true
+    },
+    {
+      "id": "luxembourg",
+      "name": "Luxembourg",
+      "flag": "🇱🇺",
+      "region": "European destination",
+      "summary": "Logistics and specialist roles",
+      "active": true
+    },
+    {
+      "id": "switzerland",
+      "name": "Switzerland",
+      "flag": "🇨🇭",
+      "region": "European destination",
+      "summary": "Specialist and technical roles",
+      "active": true
+    },
+    {
+      "id": "united-kingdom",
+      "name": "United Kingdom",
+      "flag": "🇬🇧",
+      "region": "European destination",
+      "summary": "Logistics and skilled roles",
+      "active": true
+    }
+  ],
+  "agencies": [
+    {
+      "id": "manpower",
+      "name": "Manpower Poland",
+      "countries": "Poland",
+      "specialty": "Production, warehouse, skilled roles",
+      "description": "Polish recruitment agency with a public job portal and candidate support services.",
+      "website": "https://www.manpower.pl/en",
+      "contact": "Official website contact",
+      "verification": "Research shortlist",
+      "active": true,
+      "rank": 2
+    },
+    {
+      "id": "whc",
+      "name": "WHC Croatia",
+      "countries": "Croatia, Hungary, Slovakia, Slovenia, Serbia, Austria",
+      "specialty": "Blue-collar and white-collar staffing",
+      "description": "Central and Eastern European HR group offering temporary and permanent placement.",
+      "website": "https://whc-croatia.com/en",
+      "contact": "Official website contact",
+      "verification": "Research shortlist",
+      "active": true,
+      "rank": 3
+    },
+    {
+      "id": "randstad",
+      "name": "Randstad Romania",
+      "countries": "Romania",
+      "specialty": "Logistics, technical and engineering",
+      "description": "Romanian recruitment portal with opportunities across operational and professional sectors.",
+      "website": "https://www.randstad.ro/en/jobs/",
+      "contact": "Official website contact",
+      "verification": "Research shortlist",
+      "active": true,
+      "rank": 4
+    },
+    {
+      "id": "gi",
+      "name": "Gi Group Serbia",
+      "countries": "Serbia",
+      "specialty": "Recruitment and workforce solutions",
+      "description": "Serbian HR solutions business with an official open-application portal.",
+      "website": "https://my.gigroup.rs/jobs/open",
+      "contact": "regrutacija@gigroup.com",
+      "verification": "Research shortlist",
+      "active": true,
+      "rank": 5
+    }
+  ],
+  "jobs": [
+    {
+      "id": "si-electrician",
+      "title": "Electrician",
+      "country": "slovenia",
+      "category": "Skilled Trades",
+      "location": "Location to be confirmed",
+      "salary": "Ask for offer details",
+      "experience": "Employer criteria apply",
+      "contract": "To be confirmed",
+      "description": "Electrical installation and maintenance role. Scope, work location and qualifications depend on employer.",
+      "requirements": "Confirm electrical trade qualifications, experience and local certification requirements.",
+      "benefits": "Confirm accommodation, transport, working hours and benefits in the written offer.",
+      "status": "Enquiry open",
+      "source": "https://ars-group.in/international-jobs/",
+      "deadline": "Not announced",
+      "active": true
+    },
+    {
+      "id": "25d332fd-aea1-431f-bab9-6ad5c017e2ea",
+      "title": "Warehouse",
+      "country": "poland",
+      "category": "Warehouse & Logistics",
+      "location": "Lodz",
+      "salary": "Ask for offer details",
+      "experience": "Employer criteria apply",
+      "contract": "Full-time",
+      "description": "assds",
+      "requirements": "dsdxs",
+      "benefits": "ds",
+      "status": "Enquiry open",
+      "source": "",
+      "deadline": "Not announced",
+      "active": true
+    }
+  ],
+  "settings": {
+    "heroTitle": "Your career in Europe starts here.",
+    "heroSubtitle": "Discover country-wise job opportunities, understand the application process and get personal guidance from A.R.S Group.",
+    "phone": "+385 99 208 8680",
+    "email": "overseas@ars-group.in",
+    "address": "Zagreb, Croatia",
+    "secondaryAddress": "Mancha Empire, Above Federal Bank, Mashal Chowk, Nani Daman – 396210, India",
+    "notice": "Vacancy availability, employer sponsorship and visa eligibility must be confirmed before you apply or make a payment.",
+    "consultationText": "Tell us about your experience and preferred country. Our team will review your enquiry and discuss the next steps."
+  }
+}

@@ -1,0 +1,8 @@
+ADMIN_USERNAME="arsgroup"
+ADMIN_PASSWORD="REPLACE_WITH_A_STRONG_PASSWORD"
+ADMIN_SESSION_SECRET="REPLACE_WITH_A_RANDOM_64_HEX_STRING"
+PUBLIC_SITE_URL="http://localhost:8787"
+# Optional email delivery: use verified email provider credentials; labels only.
+# RESEND_API_KEY=""
+# EMAIL_FROM="ARS Group <notifications@your-verified-domain.example>"
+# ENQUIRY_NOTIFICATION_EMAIL="your-inbox@example.com"

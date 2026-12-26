@@ -1,0 +1,11 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+const path='dist/server/wrangler.json';
+const cfg=JSON.parse(readFileSync(path,'utf8'));
+const db=cfg.d1_databases.find(x=>x.binding==='DB');
+if(!db)throw Error('Missing database binding DB');
+db.migrations_dir='../../drizzle';
+cfg.name=process.env.CLOUDFLARE_WORKER_NAME||'ars-group-europe-careers';
+cfg.triggers={crons:['*/5 * * * *']};
+if(process.env.D1_DATABASE_ID)db.database_id=process.env.D1_DATABASE_ID;
+if(process.env.D1_DATABASE_NAME)db.database_name=process.env.D1_DATABASE_NAME;
+writeFileSync(path,JSON.stringify(cfg,null,2)+'\n');

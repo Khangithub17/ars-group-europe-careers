@@ -1,0 +1,1 @@
+declare namespace Cloudflare {interface Env {DB?: D1Database; BUCKET?: R2Bucket; ADMIN_PASSWORD?: string; ADMIN_USERNAME?: string; ADMIN_SESSION_SECRET?: string; RESEND_API_KEY?: string; ENQUIRY_NOTIFICATION_EMAIL?: string; EMAIL_FROM?: string; PUBLIC_SITE_URL?: string;}}
