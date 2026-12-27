@@ -288,3 +288,30 @@ h3{font-size:clamp(1.0625rem,.96rem + .45vw,1.25rem)}
  .mobile-country-filter{display:flex;flex-direction:column;gap:6px;font-size:.9375rem;font-weight:650;margin-bottom:.75rem}
  .mobile-country-filter .filter-input{width:100%;min-height:48px}
 }
+
+/* Preserve the existing original mark; crop only the superseded tagline. */
+.overseas-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;line-height:1;overflow:hidden;container-type:inline-size}
+.logo-crop{display:block;aspect-ratio:1586/850;overflow:hidden;width:100%;flex-shrink:0}
+.logo-crop img,.admin-brand .logo-crop img{display:block;width:100%;max-width:100%;height:auto;max-height:none;object-fit:contain}
+.logo-overseas,.admin-brand .logo-overseas{display:block;color:#b77900;font-size:clamp(.64rem,9cqw,.98rem);font-weight:800;letter-spacing:.20em;text-align:center;line-height:1.15;padding:.14em 0 .18em}
+.brand .overseas-logo{max-height:none}
+.admin-brand .overseas-logo{width:88px}
+.footer-brand .overseas-logo{background:#fff;border-radius:6px;padding:5px}
+.resume-banner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.25rem;align-items:center;background:#f5f7fa;border:1px solid #e1e7ec;border-radius:16px;padding:clamp(1.25rem,3.4vw,2.4rem)}
+.resume-banner h2{margin:.25rem 0 .55rem;color:var(--navy)}
+.resume-banner p{max-width:680px;color:var(--muted);margin:0;line-height:1.6}
+.resume-banner .resume-actions{display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.resume-banner .resume-actions small{color:var(--muted)}
+.country-card .coverage-description{display:block;font-size:.78rem!important;line-height:1.5;margin-top:.4rem}
+.job-fee{margin:.75rem 0;color:#805917;font-size:.8rem;line-height:1.45}
+.job-fee a,.fee-banner a,.privacy a{font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.fee-banner{margin-top:.75rem}
+.form .file-help{font-weight:400;color:var(--muted);font-size:.79rem;line-height:1.45}
+.form input[type=file]{padding:9px!important}
+.form input[type=file]::file-selector-button{border:0;border-radius:6px;background:#e7edf5;color:var(--navy);font-weight:650;padding:.55rem .7rem;margin-right:.6rem;cursor:pointer}
+.terms-copy{white-space:pre-line;line-height:1.75;max-width:850px}
+.about-copy{max-width:850px;line-height:1.75}
+.resume-meta{background:#f5f7fa;border:1px solid var(--line);border-radius:9px;padding:14px;margin:1rem 0}
+.resume-meta p{overflow-wrap:anywhere}
+@media(max-width:620px){.resume-banner{grid-template-columns:minmax(0,1fr)}.resume-actions .btn{width:100%}.resume-banner .resume-actions{align-items:stretch}.resume-banner .resume-actions small{text-align:center}}
+@media(max-width:620px){.brand .overseas-logo{width:clamp(88px,24vw,105px)}}

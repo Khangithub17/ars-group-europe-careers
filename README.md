@@ -66,3 +66,11 @@ If these values are not configured, enquiries are still saved and appear as queu
 This repository deliberately excludes live D1 enquiry records, local runtime state, provider secrets and production passwords. Store backups privately. The agency list is a research directory, not a sponsorship or licensing guarantee.
 
 The source for this independent hosting copy is adapted from the published ARS Group portal; the original hosted site remains separate.
+
+## CV registration and recruitment terms
+
+The current list covers the ten destinations supplied by A.R.S Group. Salary ranges are indicative, and enquiry listings do not imply confirmed sponsorship, a specific employer or guaranteed placements. Older listings remain hidden for administrative review. About Us, recruitment fee notice, recruitment terms and future-opportunity section copy can be changed under **Website settings**. The form records explicit terms acknowledgement, consent and future contact preference.
+
+Job enquiries may include a PDF or DOCX resume; the home page's future-opportunities CV form requires a resume. Maximum file size is 3 MB. The file is stored privately in D1 in small chunks in a transaction with the enquiry; attachments are not published and are downloadable only using an authenticated admin session. The admin Enquiries tab can filter future CVs or all enquiries with attachments, download a CV and delete an enquiry with its file. File signatures are checked but this is not malware scanning; use a trusted document viewer and follow applicable privacy/retention requirements. CV download is a forced attachment, not an inline preview. Email notifications contain metadata, not the CV itself. Monitor D1 storage usage as CV volume grows.
+
+Run the new D1 migration with `npm run db:migrate:remote` before deploying. The configured Workers Builds deploy command should be `npm run db:migrate:remote && npm run deploy`.

@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, blob, primaryKey } from 'drizzle-orm/sqlite-core';
 export const content = sqliteTable('site_content', {key: text('key').primaryKey(), value: text('value').notNull()});
 export const applications = sqliteTable('applications', {
  id: text('id').primaryKey(), data: text('data').notNull(), status: text('status').notNull().default('New'), createdAt: text('created_at').notNull(),
@@ -8,3 +8,12 @@ export const applications = sqliteTable('applications', {
 });
 
 export const adminLoginAttempts = sqliteTable('admin_login_attempts', {key:text('key').primaryKey(),attempts:integer('attempts').notNull(),windowStart:integer('window_start').notNull()});
+
+export const resumeChunks = sqliteTable('resume_chunks', {
+ applicationId: text('application_id').notNull().references(()=>applications.id,{onDelete:'cascade'}),
+ part: integer('part').notNull(),
+ bytes: blob('bytes',{mode:'buffer'}).notNull(),
+}, t=>[primaryKey({columns:[t.applicationId,t.part]})]);
+export const resumeUploadAttempts = sqliteTable('resume_upload_attempts', {
+ key:text('key').primaryKey(), attempts:integer('attempts').notNull(), windowStart:integer('window_start').notNull(),
+});

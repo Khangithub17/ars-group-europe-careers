@@ -3,4 +3,4 @@ export const dynamic='force-dynamic';
 import Portal from '../../components/portal';
 import Admin from '../../components/admin';
 import {notFound} from 'next/navigation';
-export default async function Section({params}:{params:Promise<{section:string}>}){const {section}=await params;if(section==='admin')return <Admin/>;if(!['jobs','agencies','about','contact','privacy','track'].includes(section))return notFound();return <Portal section={section} initialData={await publicCatalogForPage()}/>}
+export default async function Section({params}:{params:Promise<{section:string}>}){const {section}=await params;if(section==='admin')return <Admin/>;if(!['jobs','agencies','about','contact','privacy','track','terms'].includes(section))return notFound();return <Portal section={section} initialData={await publicCatalogForPage()}/>}
