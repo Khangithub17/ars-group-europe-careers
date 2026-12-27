@@ -26,7 +26,7 @@ const contextLabels=[
  {code:'de',name:'Germany',x:393,y:276},
  {code:'pl',name:'Poland',x:479,y:258},
  {code:'ua',name:'Ukraine',x:621,y:310},
- {code:'it',name:'Italy',x:410,y:458},
+ {code:'it',name:'Italy',x:419,y:484},
  {code:'se',name:'Sweden',x:458,y:181},
  {code:'by',name:'Belarus',x:569,y:222},
  {code:'tr',name:'Türkiye',x:637,y:486},
