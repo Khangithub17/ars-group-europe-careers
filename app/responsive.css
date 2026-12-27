@@ -315,3 +315,23 @@ h3{font-size:clamp(1.0625rem,.96rem + .45vw,1.25rem)}
 .resume-meta p{overflow-wrap:anywhere}
 @media(max-width:620px){.resume-banner{grid-template-columns:minmax(0,1fr)}.resume-actions .btn{width:100%}.resume-banner .resume-actions{align-items:stretch}.resume-banner .resume-actions small{text-align:center}}
 @media(max-width:620px){.brand .overseas-logo{width:clamp(88px,24vw,105px)}}
+
+/* One floating action stack prevents overlap and respects device safe areas. */
+.floating-actions{position:fixed;right:max(1.25rem,env(safe-area-inset-right));bottom:max(1.25rem,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:11px;z-index:8}
+.floating-actions .whatsapp-float,.floating-actions .back-to-top{position:static;display:grid;place-items:center;border-radius:50%;flex-shrink:0;transition:background-color .18s,transform .18s;box-shadow:0 5px 18px #0c23302e}
+.floating-actions .whatsapp-float{width:55px;height:55px;background:#128c7e;color:#fff}
+.floating-actions .whatsapp-float:hover{background:#08786a;transform:translateY(-2px)}
+.floating-actions .back-to-top{width:46px;height:46px;background:var(--navy);color:white;border:1px solid #ffffff35}
+.floating-actions .back-to-top:hover{background:#304b65;transform:translateY(-2px)}
+.floating-actions :focus-visible{outline:3px solid #e5ac2c;outline-offset:3px}
+.footer-credit{white-space:normal}
+.footer-credit a{color:var(--navy);font-size:inherit;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.footer-credit a:hover{color:#966300}
+@media(max-width:620px){
+ .floating-actions{right:max(.875rem,env(safe-area-inset-right));bottom:max(.875rem,env(safe-area-inset-bottom));gap:9px}
+ .floating-actions .whatsapp-float{width:49px;height:49px}
+ .floating-actions .whatsapp-float svg{width:26px;height:26px}
+ .floating-actions .back-to-top{width:44px;height:44px}
+ .footer-bottom{padding-bottom:5.5rem}
+}
+@media(prefers-reduced-motion:reduce){.floating-actions .whatsapp-float,.floating-actions .back-to-top{transition:none;transform:none}}
