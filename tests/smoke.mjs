@@ -37,7 +37,7 @@ try{
  admin.catalog.settings.whatsappChannelUrl='https://whatsapp.com/channel/0029Vb7ohD50rGiQOz2LNP3c';
  await ok('/api/admin/data',{action:'save',catalog:admin.catalog},cookie);
  assert.equal((await(await ok('/api/content')).json()).settings.heroTitle,'Isolated test homepage');
- const page=await ok('/');assert.match(await page.text(),/Isolated test homepage/);
+ const page=await ok('/');const homeHTML=await page.text();assert.match(homeHTML,/Isolated test homepage/);assert.match(homeHTML,/fi-bg/);assert.match(homeHTML,/European recruitment highlights/);assert.match(homeHTML,/\/hero.webp/);assert.match(await (await ok('/ats-checker')).text(),/Check your resume before you apply/);
  assert.match(await (await ok('/about')).text(),/Isolated About A.R.S/);
  assert.match(await (await ok('/terms')).text(),/Isolated transparent fee notice/);
  assert.match(await (await ok('/')).text(),/Submit your CV/);

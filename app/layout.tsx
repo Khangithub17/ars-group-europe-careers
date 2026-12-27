@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import 'flag-icons/css/flag-icons.min.css';
 import './globals.css';
 import './responsive.css';
 export const viewport: Viewport = {width:'device-width',initialScale:1,viewportFit:'cover'};
