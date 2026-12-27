@@ -1,7 +1,7 @@
 import {env} from 'cloudflare:workers';
 import {getDb} from '../db';
 import {content,applications,adminLoginAttempts} from '../db/schema';
-import {initialCatalog, type Catalog, inquiryStatuses} from './catalog';
+import {initialCatalog, type Catalog, inquiryStatuses, normalizeCatalogBrand, validWhatsAppChannel} from './catalog';
 import {eq,desc,sql,lt} from 'drizzle-orm';
 import {type Resume,RESUME_CHUNK_BYTES,MAX_RESUME_BYTES} from './resume';
 export const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store, no-cache, must-revalidate, max-age=0','Pragma':'no-cache'}});
@@ -13,9 +13,10 @@ export async function readCatalog():Promise<Catalog>{
   if(row.key==='settings') result.settings={...result.settings,...value};
   else (result as unknown as Record<string,unknown>)[row.key]=value;
  }
- return result;
+ return normalizeCatalogBrand(result);
 }
 export async function saveCatalog(data:Catalog){
+ data=normalizeCatalogBrand(data);
  const db=getDb();
  const keys=['countries','jobs','agencies','settings'] as const;
  // Commit all sections in one statement so visitors never see a partial edit.
@@ -87,5 +88,5 @@ export function clean(x:unknown,max=300){return typeof x==='string'?x.trim().sli
 export function validCatalog(x:any):x is Catalog {
  if (!x||!Array.isArray(x.countries)||!Array.isArray(x.jobs)||!Array.isArray(x.agencies)||!x.settings||x.countries.length>200||x.jobs.length>1000||x.agencies.length>500||JSON.stringify(x).length>500000)return false;
  const valid=(rows:any[],keys:string[])=>rows.every(r=>r&&keys.every(k=>typeof r[k]==='string'&&r[k].length<5000)&&r.id&&typeof r.active==='boolean')&&new Set(rows.map(r=>r.id)).size===rows.length;
- return valid(x.countries,['id','name','flag','region','summary'])&&valid(x.jobs,['id','title','country','category','location','salary','experience','contract','description','requirements','benefits','status','source','deadline'])&&x.jobs.every((j:any)=>x.countries.some((c:any)=>c.id===j.country))&&valid(x.agencies,['id','name','countries','specialty','description','website','contact','verification'])&&x.agencies.every((a:any)=>Number.isFinite(a.rank)&&(!a.website||/^https:\/\//i.test(a.website)))&&Object.keys(initialCatalog.settings).every(k=>typeof x.settings[k]==='string'&&x.settings[k].length<4000)
+ return valid(x.countries,['id','name','flag','region','summary'])&&valid(x.jobs,['id','title','country','category','location','salary','experience','contract','description','requirements','benefits','status','source','deadline'])&&x.jobs.every((j:any)=>x.countries.some((c:any)=>c.id===j.country))&&valid(x.agencies,['id','name','countries','specialty','description','website','contact','verification'])&&x.agencies.every((a:any)=>Number.isFinite(a.rank)&&(!a.website||/^https:\/\//i.test(a.website)))&&Object.keys(initialCatalog.settings).every(k=>typeof x.settings[k]==='string'&&x.settings[k].length<4000)&&(!x.settings.whatsappChannelUrl||validWhatsAppChannel(x.settings.whatsappChannelUrl))
 }

@@ -293,7 +293,7 @@ h3{font-size:clamp(1.0625rem,.96rem + .45vw,1.25rem)}
 .overseas-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;line-height:1;overflow:hidden;container-type:inline-size}
 .logo-crop{display:block;aspect-ratio:1586/850;overflow:hidden;width:100%;flex-shrink:0}
 .logo-crop img,.admin-brand .logo-crop img{display:block;width:100%;max-width:100%;height:auto;max-height:none;object-fit:contain}
-.logo-overseas,.admin-brand .logo-overseas{display:block;color:#b77900;font-size:clamp(.64rem,9cqw,.98rem);font-weight:800;letter-spacing:.20em;text-align:center;line-height:1.15;padding:.14em 0 .18em}
+.logo-overseas,.admin-brand .logo-overseas{display:block;color:#0b1a33;font-family:Arial,Helvetica,sans-serif;font-size:clamp(.68rem,9.2cqw,1.02rem);font-weight:900;letter-spacing:.075em;text-align:center;line-height:1.15;padding:.14em 0 .18em}
 .brand .overseas-logo{max-height:none}
 .admin-brand .overseas-logo{width:88px}
 .footer-brand .overseas-logo{background:#fff;border-radius:6px;padding:5px}
@@ -335,3 +335,24 @@ h3{font-size:clamp(1.0625rem,.96rem + .45vw,1.25rem)}
  .footer-bottom{padding-bottom:5.5rem}
 }
 @media(prefers-reduced-motion:reduce){.floating-actions .whatsapp-float,.floating-actions .back-to-top{transition:none;transform:none}}
+
+/* WhatsApp jobs channel: a distinct follow action, separate from direct chat. */
+.channel-section{padding-top:clamp(1.25rem,3vw,2.5rem);padding-bottom:clamp(.5rem,1vw,1rem)}
+.channel-inline{margin:1.25rem 0 1.6rem}
+.contact-channel{padding-top:0;padding-bottom:clamp(2rem,4vw,3.5rem)}
+.channel-banner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(.9rem,2vw,1.4rem);align-items:center;background:#eef9f5;border:1px solid #c7e9da;border-radius:15px;padding:clamp(1.15rem,2.7vw,1.8rem);color:#153f34}
+.channel-mark{width:60px;height:60px;border-radius:16px;background:#128c7e;color:#fff;display:grid;place-items:center;flex-shrink:0}
+.channel-kicker{font-size:.72rem;font-weight:800;letter-spacing:.07em;color:#13745e;margin-bottom:.22rem}
+.channel-copy h2{font-size:clamp(1.2rem,2.15vw,1.65rem);line-height:1.25;color:#123f33;margin:0 0 .35rem;overflow-wrap:anywhere}
+.channel-copy p{color:#47685d;line-height:1.55;font-size:.94rem;margin:0;overflow-wrap:anywhere}
+.btn.channel-cta{background:#128c7e;color:#fff;border:1px solid transparent;font-size:.91rem;white-space:normal;gap:.55rem;flex-shrink:0;text-align:center}
+.btn.channel-cta:hover{background:#0a6f63;color:#fff}
+.btn.channel-cta svg{flex-shrink:0}
+.footer .footer-channel{display:flex;align-items:center;gap:.4rem;color:#13745e;font-weight:700;flex-wrap:wrap}
+.admin-field-group{display:grid;gap:14px;border:0;padding:0;margin:0;min-width:0}
+.admin-field-group + .admin-field-group{padding-top:1.25rem;border-top:1px solid var(--line);margin-top:.45rem}
+.admin-field-group legend{font-weight:750;color:var(--navy);font-size:1.09rem;margin-bottom:.9rem;padding:0}
+.whatsapp-preview{padding:14px;border-radius:9px;background:#eef9f5;white-space:pre-wrap;overflow-wrap:anywhere;color:#234c3e;font-size:.88rem;line-height:1.55}
+.whatsapp-preview strong{display:block;margin-bottom:.45rem;font-size:.77rem;color:#13745e}
+@media(max-width:760px){.channel-banner{grid-template-columns:auto minmax(0,1fr)}.channel-banner .channel-cta{grid-column:1/-1;width:100%;min-height:48px}.channel-mark{width:48px;height:48px;border-radius:13px}.channel-mark svg{width:25px;height:25px}}
+@media(max-width:380px){.channel-banner{gap:.75rem;padding:1rem}.channel-kicker{font-size:.65rem}.channel-copy p{font-size:.89rem}}

@@ -16,18 +16,42 @@ try{
  assert.equal((await request('/api/admin/login',{username:'wrong',password:'wrong'})).status,401);
  const login=await ok('/api/admin/login',{username:'test-admin',password:'isolated-test-password'});
  const cookie=login.headers.get('set-cookie').split(';')[0];
+ // Existing published content keeps its custom text and receives the new defaults and brand.
+ await db.prepare('INSERT INTO site_content (key,value) VALUES (?,?)').bind('settings',JSON.stringify({heroSubtitle:'Welcome to A.R.S Group — custom text'})).run();
  const before=await(await ok('/api/content')).json();
+ assert.equal(before.settings.heroSubtitle,'Welcome to ARS Group Overseas — custom text');
+ assert.equal(before.settings.whatsappChannelUrl,'https://whatsapp.com/channel/0029Vb7ohD50rGiQOz2LNP3c');
  assert(before.countries.length>0);
  const admin=await(await ok('/api/admin/data',null,cookie)).json();
  admin.catalog.settings.heroTitle='Isolated test homepage';
  admin.catalog.settings.aboutTitle='Isolated About A.R.S';
  admin.catalog.settings.feeNotice='Isolated transparent fee notice';
+ admin.catalog.settings.contactTitle='Custom contact heading';
+ admin.catalog.settings.contactIntro='Custom contact intro';
+ admin.catalog.settings.contactCardTitle='Custom contact card';
+ admin.catalog.settings.contactConsultationButton='Custom callback';
+ admin.catalog.settings.whatsappMessage='Custom WhatsApp enquiry body';
+ admin.catalog.settings.whatsappChannelTitle='Custom channel title';
+ admin.catalog.settings.whatsappChannelUrl='https://example.test/channel/invalid';
+ assert.equal((await request('/api/admin/data',{action:'save',catalog:admin.catalog},cookie)).status,400);
+ admin.catalog.settings.whatsappChannelUrl='https://whatsapp.com/channel/0029Vb7ohD50rGiQOz2LNP3c';
  await ok('/api/admin/data',{action:'save',catalog:admin.catalog},cookie);
  assert.equal((await(await ok('/api/content')).json()).settings.heroTitle,'Isolated test homepage');
  const page=await ok('/');assert.match(await page.text(),/Isolated test homepage/);
  assert.match(await (await ok('/about')).text(),/Isolated About A.R.S/);
  assert.match(await (await ok('/terms')).text(),/Isolated transparent fee notice/);
  assert.match(await (await ok('/')).text(),/Submit your CV/);
+ const contact=await (await ok('/contact')).text();
+ for(const phrase of ['Custom contact heading','Custom contact intro','Custom contact card','Custom callback','Custom channel title'])assert(contact.includes(phrase),phrase);
+ for(const path of ['/','/europe-jobs','/europe-jobs/croatia','/contact']){
+  const html=await (await ok(path)).text();
+  assert.match(html,/https:\/\/whatsapp\.com\/channel\/0029Vb7ohD50rGiQOz2LNP3c/);
+  const links=[...html.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g)];assert(links.length>=2);
+  for(const link of links){const body=new URL(link[1]).searchParams.get('text');assert.equal(body,'Hello ARS GROUP OVERSEAS team! 👋\n\nCustom WhatsApp enquiry body');}
+ }
+ admin.catalog.settings.whatsappChannelUrl='';await ok('/api/admin/data',{action:'save',catalog:admin.catalog},cookie);
+ assert.doesNotMatch(await(await ok('/contact')).text(),/class="channel-banner"/);
+ admin.catalog.settings.whatsappChannelUrl='https://whatsapp.com/channel/0029Vb7ohD50rGiQOz2LNP3c';await ok('/api/admin/data',{action:'save',catalog:admin.catalog},cookie);
  const publicCatalog=await(await ok('/api/content')).json();
  for(const id of ['bulgaria','croatia','slovenia','romania','albania','greece','slovakia','bosnia-and-herzegovina','montenegro','north-macedonia'])assert(publicCatalog.jobs.some(j=>j.country===id));
  assert.equal(publicCatalog.jobs.some(j=>j.country==='poland'),false);

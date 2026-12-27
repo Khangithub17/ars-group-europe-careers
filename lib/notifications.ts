@@ -12,7 +12,7 @@ export async function getPendingNotifications(limit:number){
    const fields=[
     ['Application reference',ref],['Received at (UTC)',r.createdAt],['Enquiry type',cleanText(d.type)],['Candidate name',cleanText(d.name)],['Email',cleanText(d.email)],['Phone / WhatsApp',cleanText(d.phone)],['Preferred country',cleanText(d.countryName)||cleanText(d.country)||'Open to any country'],['Job / interest',cleanText(d.jobTitle)||cleanText(d.job)||'General enquiry'],['Work experience',cleanText(d.experience)||'Not supplied'],['Message',cleanText(d.message)||'Not supplied'],['Resume',cleanText(d.resumeName)?'Available in the secure admin panel: '+cleanText(d.resumeName):'Not attached'],['Recruitment terms acknowledged',cleanText(d.termsAcknowledged)||'Not recorded'],['Privacy consent',cleanText(d.privacyConsent)||'Not recorded'],['Consent recorded at',cleanText(d.consentRecordedAt)||'Not recorded'],
    ];
-   return {id:r.id,reference:ref,to:recipient(),subject:'ARS Group | New recruitment enquiry | '+ref,body:'New A.R.S Group recruitment enquiry\n\n'+fields.map(([label,value])=>label+': '+value).join('\n')+'\n\nView and manage this enquiry in the Admin Dashboard:\n'+(env.PUBLIC_SITE_URL?.replace(/\/$/,'')||'')+'/admin'};
+   return {id:r.id,reference:ref,to:recipient(),subject:'ARS Group Overseas | New recruitment enquiry | '+ref,body:'New ARS Group Overseas recruitment enquiry\n\n'+fields.map(([label,value])=>label+': '+value).join('\n')+'\n\nView and manage this enquiry in the Admin Dashboard:\n'+(env.PUBLIC_SITE_URL?.replace(/\/$/,'')||'')+'/admin'};
  })
 }
 export async function markNotificationSent(id:string,messageId:string){
