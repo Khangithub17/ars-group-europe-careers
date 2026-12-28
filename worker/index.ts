@@ -1,10 +1,11 @@
 import handler from "vinext/server/fetch-handler";
 import {deliverPendingEnquiries} from "../lib/notifications";
+import {cleanPublicAttempts} from "../lib/server";
 import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
-  scheduled(_controller:ScheduledController,_env:Cloudflare.Env,ctx:ExecutionContext){ctx.waitUntil(deliverPendingEnquiries().catch(()=>console.warn("Queued email retry deferred")));},
+  scheduled(_controller:ScheduledController,_env:Cloudflare.Env,ctx:ExecutionContext){ctx.waitUntil(Promise.allSettled([deliverPendingEnquiries(),cleanPublicAttempts()]));},
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and

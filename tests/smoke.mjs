@@ -98,5 +98,21 @@ try{
  assert.equal((await request(downloadPath,null,cookie)).status,404);
  await ok('/api/admin/data',{action:'delete',id:futureRef},cookie);
  assert.equal((await(await ok('/api/admin/data',null,cookie)).json()).applications.length,0);
+ // Isolated bulk pagination, filters and cursor export (no production data).
+ const bulk=Array.from({length:115},(_,i)=>({id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),data:JSON.stringify({name:'Bulk candidate '+i,email:'bulk'+i+'@example.test',type:i%2?'Consultation':'Future opportunities',...(i%2?{}:{resumeName:'sample.pdf'})}),status:i%3?'New':'Contacted',createdAt:new Date(Date.UTC(2026,0,1,0,i)).toISOString()}));
+ for(let i=0;i<bulk.length;i+=25)await db.batch(bulk.slice(i,i+25).map(a=>db.prepare('INSERT INTO applications (id,data,status,created_at) VALUES (?,?,?,?)').bind(a.id,a.data,a.status,a.createdAt)));
+ const first=await(await ok('/api/admin/data?scope=applications&page=1',null,cookie)).json();
+ const second=await(await ok('/api/admin/data?scope=applications&page=2',null,cookie)).json();
+ assert.equal(first.total,115);assert.equal(first.applications.length,25);assert.equal(first.pageSize,25);assert.equal(first.recentApplications.length,5);assert.equal(first.newCount,76);
+ assert.equal(second.applications.length,25);assert(!second.applications.some(a=>first.applications.some(b=>a.id===b.id)));
+ const matched=await(await ok('/api/admin/data?scope=applications&type=with-resume&q=bulk',null,cookie)).json();assert.equal(matched.total,58);
+ const export1=await(await ok('/api/admin/data?scope=export',null,cookie)).json();assert.equal(export1.applications.length,100);assert(export1.nextCursor);
+ const export2=await(await ok('/api/admin/data?scope=export&beforeDate='+encodeURIComponent(export1.nextCursor.createdAt)+'&beforeId='+export1.nextCursor.id,null,cookie)).json();assert.equal(export2.applications.length,15);assert.equal(export2.nextCursor,null);assert.equal(new Set([...export1.applications,...export2.applications].map(a=>a.id)).size,115);
+ assert.equal((await request('/api/admin/data?scope=export')).status,401);
+ assert.equal((await request('/api/apply',{...candidate,company_website:'https://spam.example.test'})).status,400);
+ await db.prepare('DELETE FROM resume_upload_attempts').run();
+ for(let i=0;i<40;i++)assert.equal((await request('/api/apply',candidate)).status,200);
+ assert.equal((await request('/api/apply',candidate)).status,429);
+ console.log('PASS: bulk enquiry pagination, indexed search/filter counts, cursor export, private export, and enquiry spam limits.');
  console.log('PASS: authenticated admin, catalog publication, SSR, persistent form + consent, queued email, status tracking, private API, deletion, editable About/Terms, job and future CV upload, consent, secure download, chunk integrity, file validation and cleanup.');
 }finally{await mf.dispose()}

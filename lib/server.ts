@@ -2,7 +2,7 @@ import {env} from 'cloudflare:workers';
 import {getDb} from '../db';
 import {content,applications,adminLoginAttempts} from '../db/schema';
 import {initialCatalog, type Catalog, inquiryStatuses, normalizeCatalogBrand, validWhatsAppChannel} from './catalog';
-import {eq,desc,sql,lt} from 'drizzle-orm';
+import {eq,sql,lt} from 'drizzle-orm';
 import {type Resume,RESUME_CHUNK_BYTES,MAX_RESUME_BYTES} from './resume';
 export const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store, no-cache, must-revalidate, max-age=0','Pragma':'no-cache'}});
 export async function readCatalog():Promise<Catalog>{
@@ -26,7 +26,40 @@ export async function saveCatalog(data:Catalog){
  if(keys.some(key=>JSON.stringify(confirmed[key])!==JSON.stringify(data[key]))) throw Error('Website changes could not be confirmed in the database.');
  return confirmed;
 }
-export async function getApplications(){const rows=await getDb().select().from(applications).orderBy(desc(applications.createdAt));return rows.map(r=>({...r,data:JSON.parse(r.data)}));}
+type ApplicationRow={id:string;data:string;status:string;createdAt:string;notificationStatus:string;notificationSentAt:string|null;notificationMessageId:string|null};
+type EnquiryFilter={query?:string;type?:string};
+type ExportCursor={createdAt:string;id:string};
+const applicationColumns='id,data,status,created_at AS createdAt,notification_status AS notificationStatus,notification_sent_at AS notificationSentAt,notification_message_id AS notificationMessageId';
+const enquiryTypes=['Job enquiry','Future opportunities','Consultation','Country interest','with-resume'];
+function filterApplications(filter:EnquiryFilter){
+ const conditions:string[]=[],bindings:string[]=[];
+ const query=filter.query?.trim().slice(0,160)||'';
+ if(query){conditions.push("instr(lower(id || ' ' || status || ' ' || created_at || ' ' || notification_status || ' ' || data),lower(?))>0");bindings.push(query)}
+ if(filter.type==='with-resume')conditions.push("coalesce(json_extract(data,'$.resumeName'),'')<>''");
+ else if(filter.type&&enquiryTypes.includes(filter.type)){conditions.push("json_extract(data,'$.type')=?");bindings.push(filter.type)}
+ return {conditions,bindings};
+}
+const whereClause=(conditions:string[])=>conditions.length?' WHERE '+conditions.join(' AND '):'';
+const decodeApplications=(rows:ApplicationRow[])=>rows.map(r=>({...r,data:JSON.parse(r.data)}));
+export async function getApplicationsPage(filter:EnquiryFilter&{page?:number}){
+ const db=env.DB;if(!db)throw Error('Database unavailable');
+ const pageSize=25,{conditions,bindings}=filterApplications(filter),where=whereClause(conditions);
+ const total=Number((await db.prepare('SELECT count(*) AS n FROM applications'+where).bind(...bindings).first<{n:number}>())?.n||0);
+ const page=Math.min(Math.max(1,Math.floor(filter.page||1)),Math.max(1,Math.ceil(total/pageSize)));
+ const result=await db.prepare('SELECT '+applicationColumns+' FROM applications'+where+' ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?').bind(...bindings,pageSize,(page-1)*pageSize).all<ApplicationRow>();
+ const applications=decodeApplications(result.results);
+ const newCount=Number((await db.prepare("SELECT count(*) AS n FROM applications WHERE status='New'").first<{n:number}>())?.n||0);
+ const recentApplications=!where&&page===1?applications.slice(0,5):decodeApplications((await db.prepare('SELECT '+applicationColumns+' FROM applications ORDER BY created_at DESC,id DESC LIMIT 5').all<ApplicationRow>()).results);
+ return {applications,total,page,pageSize,newCount,recentApplications};
+}
+export async function getApplicationsExport(filter:EnquiryFilter,cursor?:ExportCursor){
+ const db=env.DB;if(!db)throw Error('Database unavailable');
+ const {conditions,bindings}=filterApplications(filter);
+ if(cursor){conditions.push('(created_at < ? OR (created_at = ? AND id < ?))');bindings.push(cursor.createdAt,cursor.createdAt,cursor.id)}
+ const result=await db.prepare('SELECT '+applicationColumns+' FROM applications'+whereClause(conditions)+' ORDER BY created_at DESC,id DESC LIMIT 101').bind(...bindings).all<ApplicationRow>();
+ const page=result.results.slice(0,100),last=page.at(-1);
+ return {applications:decodeApplications(page),nextCursor:result.results.length>100&&last?{createdAt:last.createdAt,id:last.id}:null};
+}
 export async function createApplication(data:Record<string,string>,resume?:Resume){
  const id=crypto.randomUUID(),createdAt=new Date().toISOString();
  if(!resume){await getDb().insert(applications).values({id,data:JSON.stringify(data),createdAt,status:'New',notificationStatus:'pending'});return id}
@@ -53,13 +86,19 @@ export async function readResume(id:string){
  if(offset!==size)return null;
  return {name:meta.resumeName,mime:meta.resumeType,bytes:all};
 }
-export async function allowResumeUpload(req:Request){
+// Both limits use the existing private table with a purpose-separated HMAC.
+async function allowPublicAttempt(req:Request,purpose:string,limit:number,windowMs:number){
  const db=env.DB;if(!db||!env.ADMIN_SESSION_SECRET)return false;
- const key=await signature('resume-upload:'+ (req.headers.get('cf-connecting-ip')||'unknown'));
- const windowStart=Math.floor(Date.now()/1800000)*1800000;
- await db.prepare('DELETE FROM resume_upload_attempts WHERE window_start < ?').bind(windowStart-1800000).run();
- const row=await db.prepare('INSERT INTO resume_upload_attempts (key, attempts, window_start) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN window_start=excluded.window_start THEN attempts+1 ELSE 1 END, window_start=excluded.window_start RETURNING attempts').bind(key,windowStart).first<{attempts:number}>();
- return !!row&&row.attempts<=10;
+ const key=await signature(purpose+':'+ (req.headers.get('cf-connecting-ip')||'unknown'));
+ const windowStart=Math.floor(Date.now()/windowMs)*windowMs;
+ // Denied requests do not keep incrementing or writing the capped counter.
+ const row=await db.prepare('INSERT INTO resume_upload_attempts (key, attempts, window_start) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN window_start=excluded.window_start THEN attempts+1 ELSE 1 END, window_start=excluded.window_start WHERE window_start<>excluded.window_start OR attempts<? RETURNING attempts').bind(key,windowStart,limit).first<{attempts:number}>();
+ return !!row&&row.attempts<=limit;
+}
+export const allowEnquiry=(req:Request)=>allowPublicAttempt(req,'enquiry',40,600000);
+export const allowResumeUpload=(req:Request)=>allowPublicAttempt(req,'resume-upload',10,1800000);
+export async function cleanPublicAttempts(){
+ if(env.DB)await env.DB.prepare('DELETE FROM resume_upload_attempts WHERE window_start < ?').bind(Date.now()-7200000).run();
 }
 export async function updateApplication(id:string,status:string){if(!inquiryStatuses.includes(status)) throw Error('Invalid status');await getDb().update(applications).set({status}).where(eq(applications.id,id));}
 export async function deleteApplication(id:string){const db=env.DB;if(!db)throw Error('Database unavailable');await db.batch([db.prepare('DELETE FROM resume_chunks WHERE application_id = ?').bind(id),db.prepare('DELETE FROM applications WHERE id = ?').bind(id)])}

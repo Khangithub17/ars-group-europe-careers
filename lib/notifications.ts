@@ -4,8 +4,8 @@ import {applications} from '../db/schema';
 import {asc,eq,and} from 'drizzle-orm';
 const recipient=()=>env.ENQUIRY_NOTIFICATION_EMAIL?.trim()||'';
 const cleanText=(v:unknown)=>typeof v==='string'?v:'';
-export async function getPendingNotifications(limit:number){
- const rows=await getDb().select().from(applications).where(eq(applications.notificationStatus,'pending')).orderBy(asc(applications.createdAt)).limit(Math.max(1,Math.min(25,limit)));
+export async function getPendingNotifications(limit:number,onlyId?:string){
+ const rows=await getDb().select().from(applications).where(onlyId?and(eq(applications.notificationStatus,'pending'),eq(applications.id,onlyId)):eq(applications.notificationStatus,'pending')).orderBy(asc(applications.createdAt)).limit(Math.max(1,Math.min(25,limit)));
  return rows.map(r=>{
    const d=JSON.parse(r.data) as Record<string,unknown>;
    const ref=r.id.toUpperCase();
@@ -29,7 +29,7 @@ export async function markNotificationSent(id:string,messageId:string){
 export async function deliverPendingEnquiries(onlyId?:string):Promise<number> {
  const key=env.RESEND_API_KEY,from=env.EMAIL_FROM,to=recipient();
  if(!key||!from||!to)return 0;
- const notifications=await getPendingNotifications(25);
+ const notifications=await getPendingNotifications(25,onlyId);
  let delivered=0;
  for(const item of notifications){
   if(onlyId&&item.id!==onlyId)continue;
@@ -40,6 +40,7 @@ export async function deliverPendingEnquiries(onlyId?:string):Promise<number> {
     body:JSON.stringify({from,to:[to],subject:item.subject,text:item.body}),
     signal:AbortSignal.timeout(7000)
    });
+   if(response.status===429||response.status===401||response.status===403)break;
    if(!response.ok)continue;
    const result=await response.json() as {id?:unknown};
    if(typeof result.id!=='string'||!result.id)continue;
