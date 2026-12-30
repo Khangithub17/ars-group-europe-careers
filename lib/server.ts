@@ -2,11 +2,12 @@ import {env} from 'cloudflare:workers';
 import {getDb} from '../db';
 import {content,applications,adminLoginAttempts} from '../db/schema';
 import {initialCatalog, type Catalog, inquiryStatuses, normalizeCatalogBrand, validWhatsAppChannel} from './catalog';
-import {eq,sql,lt} from 'drizzle-orm';
+import {eq,sql,lt,inArray} from 'drizzle-orm';
+import {adminAuth,credentialKey} from './admin-auth';
 import {type Resume,RESUME_CHUNK_BYTES,MAX_RESUME_BYTES} from './resume';
 export const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store, no-cache, must-revalidate, max-age=0','Pragma':'no-cache'}});
 export async function readCatalog():Promise<Catalog>{
- const rows=await getDb().select().from(content);
+ const rows=await getDb().select().from(content).where(inArray(content.key,['countries','jobs','agencies','settings']));
  const result=structuredClone(initialCatalog);
  for (const row of rows) if(row.key in result) {
   const value=JSON.parse(row.value);
@@ -104,24 +105,49 @@ export async function updateApplication(id:string,status:string){if(!inquiryStat
 export async function deleteApplication(id:string){const db=env.DB;if(!db)throw Error('Database unavailable');await db.batch([db.prepare('DELETE FROM resume_chunks WHERE application_id = ?').bind(id),db.prepare('DELETE FROM applications WHERE id = ?').bind(id)])}
 const encoder=new TextEncoder();
 async function signature(value:string){const pw=env.ADMIN_SESSION_SECRET;if(!pw) return '';const key=await crypto.subtle.importKey('raw',encoder.encode(pw),{name:'HMAC',hash:'SHA-256'},false,['sign']);return [...new Uint8Array(await crypto.subtle.sign('HMAC',key,encoder.encode(value)))].map(n=>n.toString(16).padStart(2,'0')).join('');}
-function safeEqual(a:string,b:string){if(a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0}
-export async function login(req:Request,username:string,password:string){
- if(!env.ADMIN_USERNAME||!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)throw Error('Admin login is not configured');
+// Use one reserved server-only D1 row, excluded from public catalog reads and writes.
+// This requires no schema migration and never places credentials in site settings.
+function auth(){
+ const db=env.DB;
+ if(!db)throw Error('Database unavailable');
+ return adminAuth({username:env.ADMIN_USERNAME||'',initialPassword:env.ADMIN_PASSWORD||'',secret:env.ADMIN_SESSION_SECRET||''},{
+  async read(){return (await db.prepare('SELECT value FROM site_content WHERE key=?').bind(credentialKey).first<{value:string}>())?.value??null},
+  async compareAndSet(previous,next){
+   const result=previous===null
+    ?await db.prepare('INSERT INTO site_content (key,value) VALUES (?,?) ON CONFLICT(key) DO NOTHING').bind(credentialKey,next).run()
+    :await db.prepare('UPDATE site_content SET value=? WHERE key=? AND value=?').bind(next,credentialKey,previous).run();
+   return result.meta.changes===1;
+  }
+ });
+}
+function adminToken(req:Request){return req.headers.get('cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith('ars_admin='))?.slice(10)}
+async function adminAttempt(req:Request,purpose:string){
  const windowStart=Math.floor(Date.now()/600000)*600000;
  const ip=req.headers.get('cf-connecting-ip')||'unknown';
- const key=await signature('login-attempt:'+ip);
+ const key=await signature(purpose+':'+ip);
  const db=getDb();
  await db.delete(adminLoginAttempts).where(lt(adminLoginAttempts.windowStart,windowStart-600000));
  const [attempt]=await db.insert(adminLoginAttempts).values({key,attempts:1,windowStart})
   .onConflictDoUpdate({target:adminLoginAttempts.key,set:{attempts:sql`CASE WHEN ${adminLoginAttempts.windowStart} = ${windowStart} THEN ${adminLoginAttempts.attempts} + 1 ELSE 1 END`,windowStart}})
   .returning({attempts:adminLoginAttempts.attempts});
- if(attempt.attempts>8)return {rateLimited:true as const,token:null};
- if(!safeEqual(username,env.ADMIN_USERNAME)||!safeEqual(password,env.ADMIN_PASSWORD))return {rateLimited:false as const,token:null};
- await db.delete(adminLoginAttempts).where(eq(adminLoginAttempts.key,key));
- const v=String(Date.now()+8*3600000)+'.'+crypto.randomUUID();
- return {rateLimited:false as const,token:v+'.'+await signature(v)}
+ return {allowed:attempt.attempts<=8,clear:()=>db.delete(adminLoginAttempts).where(eq(adminLoginAttempts.key,key))};
 }
-export async function isAdmin(req:Request){const token=req.headers.get('cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith('ars_admin='))?.slice(10);if(!token||!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return false;const parts=token.split('.');if(parts.length!==3||!(Number(parts[0])>Date.now()))return false;return safeEqual(parts[2],await signature(parts.slice(0,2).join('.')))}
+export async function login(req:Request,username:string,password:string){
+ if(!env.ADMIN_USERNAME||!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)throw Error('Admin login is not configured');
+ const attempt=await adminAttempt(req,'login-attempt');
+ if(!attempt.allowed)return {rateLimited:true as const,token:null};
+ const token=await auth().login(username,password);
+ if(token)await attempt.clear();
+ return {rateLimited:false as const,token};
+}
+export async function isAdmin(req:Request){const token=adminToken(req);return !!token&&await auth().isAdmin(token)}
+export async function changeAdminPassword(req:Request,current:string,next:string,confirmation:string){
+ const token=adminToken(req),service=auth();
+ if(!await service.isAdmin(token))return {status:401,error:'Please sign in again.'};
+ const attempt=await adminAttempt(req,'password-change-attempt');
+ if(!attempt.allowed)return {status:429,error:'Too many attempts. Please try again in 10 minutes.'};
+ return service.rotate(token,current,next,confirmation);
+}
 export function sameOrigin(req:Request){const origin=req.headers.get('origin');return !origin||origin===new URL(req.url).origin||origin===('https://'+req.headers.get('host'))}
 export function clean(x:unknown,max=300){return typeof x==='string'?x.trim().slice(0,max):''}
 export function validCatalog(x:any):x is Catalog {

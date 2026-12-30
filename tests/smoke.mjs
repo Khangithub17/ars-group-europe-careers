@@ -113,6 +113,24 @@ try{
  await db.prepare('DELETE FROM resume_upload_attempts').run();
  for(let i=0;i<40;i++)assert.equal((await request('/api/apply',candidate)).status,200);
  assert.equal((await request('/api/apply',candidate)).status,429);
+ // Test rotation only after other authenticated tests, in the isolated test D1.
+ const passwordEndpoint='/api/admin/password';
+ const rotation={currentPassword:'isolated-test-password',newPassword:'isolated-rotated-password',confirmPassword:'isolated-rotated-password'};
+ assert.equal((await request(passwordEndpoint,rotation)).status,401);
+ assert.equal((await request(passwordEndpoint,{...rotation,currentPassword:'incorrect'},cookie)).status,403);
+ assert.equal((await request(passwordEndpoint,{...rotation,confirmPassword:'different-password'},cookie)).status,400);
+ const changed=await ok(passwordEndpoint,rotation,cookie);
+ assert.match(changed.headers.get('set-cookie'),/Max-Age=0/);
+ assert.equal((await request('/api/admin/data',null,cookie)).status,401);
+ assert.equal((await request('/api/admin/login',{username:'test-admin',password:rotation.currentPassword})).status,401);
+ const rotatedLogin=await ok('/api/admin/login',{username:'test-admin',password:rotation.newPassword});
+ const rotatedCookie=rotatedLogin.headers.get('set-cookie').split(';')[0];
+ await ok('/api/admin/data',null,rotatedCookie);
+ const publicCatalog=await (await ok('/api/content')).text();
+ assert(!publicCatalog.includes('__private_admin_credential_v1'));
+ assert(!publicCatalog.includes(rotation.newPassword));
+ assert.match(await (await ok('/admin')).text(),/Admin sign in|Loading admin panel/);
+ console.log('PASS: password rotation endpoint, current password check, confirmation, revoked sessions and private credential.');
  console.log('PASS: bulk enquiry pagination, indexed search/filter counts, cursor export, private export, and enquiry spam limits.');
  console.log('PASS: authenticated admin, catalog publication, SSR, persistent form + consent, queued email, status tracking, private API, deletion, editable About/Terms, job and future CV upload, consent, secure download, chunk integrity, file validation and cleanup.');
 }finally{await mf.dispose()}
