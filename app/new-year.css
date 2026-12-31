@@ -1,0 +1,27 @@
+/* One-off 2027 celebration. No audio, external assets or third-party scripts. */
+.ny-celebration{position:fixed;inset:0;width:100%;height:100%;width:100dvw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:#fff;z-index:1000}
+.ny-celebration::backdrop{background:rgba(4,12,28,.86)}
+.ny-scene{position:relative;isolation:isolate;width:100%;height:100%;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(20,58,102,.62),rgba(5,14,33,.5) 58%,rgba(4,12,28,.8));padding:86px 20px 45px}
+.ny-fireworks{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.ny-burst{position:absolute;left:var(--x);top:var(--y);width:0;height:0;color:var(--hue)}
+.ny-rocket{position:absolute;width:3px;height:26px;left:-1px;top:-11px;border-radius:50%;background:linear-gradient(to top,transparent,var(--hue) 55%,white);filter:drop-shadow(0 0 5px var(--hue));opacity:0;animation:ny-launch 820ms cubic-bezier(.16,.64,.36,1) var(--delay) both}
+.ny-spark{position:absolute;left:0;top:0;width:var(--spark-size);height:var(--spark-size);border-radius:50%;background:var(--spark-color);box-shadow:0 0 7px 1px var(--spark-color);opacity:0;animation:ny-explode 1450ms cubic-bezier(.15,.65,.34,1) calc(var(--delay) + 760ms) both}
+@keyframes ny-launch{0%{opacity:0;transform:translate3d(0,var(--travel),0) scaleY(1.6)}12%{opacity:1}85%{opacity:1;transform:translate3d(0,4px,0) scaleY(.8)}100%{opacity:0;transform:translate3d(0,-3px,0) scaleY(.2)}}
+@keyframes ny-explode{0%{opacity:0;transform:translate3d(0,0,0) scale(.4)}12%{opacity:1}44%{opacity:.9;transform:translate3d(var(--dx),var(--dy),0) scale(1)}100%{opacity:0;transform:translate3d(var(--dx),calc(var(--dy) + 5vmin),0) scale(.25)}}
+.ny-skip{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #ffffff50;border-radius:999px;background:#142941d9;color:#fff;font-size:.86rem;font-weight:650;cursor:pointer;z-index:2;box-shadow:0 3px 16px #0002}
+.ny-skip:hover{background:#284a70}
+.ny-skip:focus-visible{outline:2px solid #ffdb83;outline-offset:3px}
+.ny-greeting{position:relative;width:min(100%,560px);padding:clamp(28px,5.5vw,50px) clamp(18px,4vw,43px);text-align:center;border:1px solid #e5bd6264;border-radius:24px;overflow:hidden;background:linear-gradient(145deg,rgba(12,31,57,.96),rgba(19,46,80,.83));box-shadow:0 22px 65px #0007,0 0 55px #2f71ad26;animation:ny-arrive 640ms cubic-bezier(.2,.8,.2,1) both}
+.ny-shimmer{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 25%,#ffe3a312 42%,transparent 60%);transform:translateX(-115%);animation:ny-shimmer 1600ms ease-out 620ms forwards}
+.ny-greeting h1{position:relative;color:#fff;display:flex;flex-direction:column;gap:4px;line-height:1.03;margin:0 0 19px;letter-spacing:normal}
+.ny-greeting h1 span{font-size:clamp(23px,5vw,38px);font-weight:740;letter-spacing:.015em}
+.ny-greeting h1 strong{font-size:clamp(76px,15vw,142px);font-weight:850;letter-spacing:-.065em;line-height:.98;color:#ffdc8b;background:linear-gradient(180deg,#fff2c8 10%,#ffd774 52%,#d9a841 93%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
+.ny-greeting p{position:relative;max-width:410px;margin:0 auto;font-size:clamp(15px,2.6vw,19px);font-weight:450;line-height:1.65;color:#e8eff8}
+.ny-greeting .ny-signature{font-size:clamp(13px,2vw,15px);font-weight:700;line-height:1.5;letter-spacing:.02em;color:#f4c96f;margin-top:22px}
+@keyframes ny-arrive{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ny-shimmer{to{transform:translateX(115%)}}
+@media(max-height:440px) and (orientation:landscape){.ny-scene{padding:48px 12px 12px}.ny-greeting{padding:17px 16px;border-radius:15px}.ny-greeting h1{margin-bottom:8px}.ny-greeting h1 strong{font-size:70px}.ny-greeting h1 span{font-size:24px}.ny-greeting p{font-size:13px;line-height:1.4}.ny-greeting .ny-signature{font-size:12px;margin-top:8px}.ny-skip{top:7px;right:7px;padding:5px 10px;min-height:36px}}
+@media(max-width:360px){.ny-scene{padding-inline:12px}.ny-greeting{padding-inline:14px}.ny-greeting h1 strong{font-size:75px}}
+@media(prefers-reduced-motion:reduce){.ny-fireworks,.ny-shimmer{display:none}.ny-greeting{animation:none}}
+
+@media(forced-colors:active){.ny-greeting h1 strong{background:none;color:CanvasText;-webkit-text-fill-color:CanvasText}.ny-greeting,.ny-skip{border:2px solid CanvasText}}

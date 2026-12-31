@@ -14,6 +14,10 @@ try{
  const origin='https://example.test';
  const request=(path,body,cookie)=>mf.dispatchFetch(origin+path,{method:body?'POST':'GET',headers:{...(body?{'Content-Type':'application/json',Origin:origin}:{}),...(cookie?{Cookie:cookie}:{})},...(body?{body:JSON.stringify(body)}:{})});
  const ok=async(path,body,cookie)=>{const r=await request(path,body,cookie);assert.equal(r.status,200,await r.clone().text());return r};
+ const home=await (await ok('/')).text();
+ const expectedYear=Math.max(2027,new Date(Date.now()+330*60_000).getUTCFullYear());
+ assert(home.replace(/<!--[^]*?-->/g,'').includes('© '+expectedYear+' ARS Group Overseas. All rights reserved.'),'Public footer year is incorrect');
+ console.log('PASS: dynamic public footer year.');
  const login=await ok('/api/admin/login',{username:'isolated-filter-admin',password:'isolated-filter-password'});
  const cookie=login.headers.get('set-cookie').split(';')[0];
  const seed=JSON.parse(readFileSync('lib/catalog-seed.json','utf8'));

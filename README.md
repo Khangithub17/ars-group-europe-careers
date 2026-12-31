@@ -93,3 +93,8 @@ If the administrator forgets the password (or the signing secret needs replacing
 ### Enquiry filters
 
 Open **Enquiries** in the admin dashboard. Filter by job role, country, existing follow-up status, enquiry type, CV attachment and dates (calendar days in the administrator’s local time zone). The matching count is the total across all pages, and CSV export uses the same filters across every page. Role choices combine existing listings with saved application job titles, including old or deleted listings. Common title variants such as Delivery worker/driver, Electrician and MIG/TIG Welder are grouped; different roles such as Sushi Chef and Assistant Sushi Chef remain separate. The numbers next to job roles are all-time totals; the matching count reflects all selected filters. An enquiry without a specific role is not guessed from the candidate’s message. Role choices refresh when opening or refreshing Enquiries. No candidate records are rewritten. The Cloudflare build runs an isolated D1 endpoint test before deployment.
+
+
+### One-off 2027 New Year greeting
+
+Public pages only display a silent, skippable 4.8-second fireworks greeting once per browser session. Reduced-motion users see a static greeting. The server and browser use a fixed expiry of **2027-01-02 18:30 UTC (midnight entering 3 January, India time)**. It never recurs automatically in subsequent years. The public footer renders at least 2027 and advances at each subsequent India-time New Year.

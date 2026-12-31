@@ -1,5 +1,5 @@
 import {readPublicCatalog} from '../../../lib/public-catalog';
-import Portal from '../../../components/portal';
+import Portal from '../../../components/public-portal';
 import {readCatalog} from '../../../lib/server';
 import {notFound} from 'next/navigation';
 export const dynamic='force-dynamic';
