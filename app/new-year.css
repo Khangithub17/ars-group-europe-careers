@@ -18,7 +18,7 @@
 .ny-greeting h1 strong{font-size:clamp(76px,15vw,142px);font-weight:850;letter-spacing:-.065em;line-height:.98;color:#ffdc8b;background:linear-gradient(180deg,#fff2c8 10%,#ffd774 52%,#d9a841 93%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
 .ny-greeting p{position:relative;max-width:410px;margin:0 auto;font-size:clamp(15px,2.6vw,19px);font-weight:450;line-height:1.65;color:#e8eff8}
 .ny-greeting .ny-signature{font-size:clamp(13px,2vw,15px);font-weight:700;line-height:1.5;letter-spacing:.02em;color:#f4c96f;margin-top:22px}
-@keyframes ny-arrive{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ny-arrive{from{transform:translateY(8px) scale(.985)}to{transform:translateY(0) scale(1)}}
 @keyframes ny-shimmer{to{transform:translateX(115%)}}
 @media(max-height:440px) and (orientation:landscape){.ny-scene{padding:48px 12px 12px}.ny-greeting{padding:17px 16px;border-radius:15px}.ny-greeting h1{margin-bottom:8px}.ny-greeting h1 strong{font-size:70px}.ny-greeting h1 span{font-size:24px}.ny-greeting p{font-size:13px;line-height:1.4}.ny-greeting .ny-signature{font-size:12px;margin-top:8px}.ny-skip{top:7px;right:7px;padding:5px 10px;min-height:36px}}
 @media(max-width:360px){.ny-scene{padding-inline:12px}.ny-greeting{padding-inline:14px}.ny-greeting h1 strong{font-size:75px}}
