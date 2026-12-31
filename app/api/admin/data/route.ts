@@ -1,10 +1,14 @@
-import {json,isAdmin,readCatalog,saveCatalog,getApplicationsPage,getApplicationsExport,updateApplication,deleteApplication,validCatalog,sameOrigin} from '../../../../lib/server';
+import {json,isAdmin,readCatalog,saveCatalog,getApplicationsPage,getApplicationsExport,getEnquiryFilterOptions,updateApplication,deleteApplication,validCatalog,sameOrigin} from '../../../../lib/server';
+import {parseEnquiryFilter} from '../../../../lib/enquiry-filters';
+import {inquiryStatuses} from '../../../../lib/catalog';
 import {invalidatePublicCatalog} from '../../../../lib/public-catalog';
 export const dynamic='force-dynamic';
 export async function GET(req:Request){
  if(!await isAdmin(req))return json({error:'Admin sign-in required'},401);
  try{
-  const params=new URL(req.url).searchParams,scope=params.get('scope'),filter={query:params.get('q')||'',type:params.get('type')||'all'};
+  const params=new URL(req.url).searchParams,scope=params.get('scope');
+  if(scope==='filter-options')return json(await getEnquiryFilterOptions());
+  let filter;try{filter=parseEnquiryFilter(params,inquiryStatuses)}catch(e){return json({error:e instanceof Error?e.message:'Invalid enquiry filters.'},400)}
   if(scope==='export'){
    const beforeDate=params.get('beforeDate'),beforeId=params.get('beforeId');
    if((beforeDate||beforeId)&&(!beforeDate||!beforeId||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(beforeDate)||!(/^[a-f0-9-]{36}$/i.test(beforeId))))return json({error:'Invalid export cursor'},400);

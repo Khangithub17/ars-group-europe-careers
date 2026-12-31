@@ -4,6 +4,7 @@ import {content,applications,adminLoginAttempts} from '../db/schema';
 import {initialCatalog, type Catalog, inquiryStatuses, normalizeCatalogBrand, validWhatsAppChannel} from './catalog';
 import {eq,sql,lt,inArray} from 'drizzle-orm';
 import {adminAuth,credentialKey} from './admin-auth';
+import {buildEnquiryWhere,makeFilterOptions,pairsForRole,jobExpr,titleExpr,countryExpr,type EnquiryFilter,type RolePair,type EnquiryGroup} from './enquiry-filters';
 import {type Resume,RESUME_CHUNK_BYTES,MAX_RESUME_BYTES} from './resume';
 export const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store, no-cache, must-revalidate, max-age=0','Pragma':'no-cache'}});
 export async function readCatalog():Promise<Catalog>{
@@ -28,23 +29,30 @@ export async function saveCatalog(data:Catalog){
  return confirmed;
 }
 type ApplicationRow={id:string;data:string;status:string;createdAt:string;notificationStatus:string;notificationSentAt:string|null;notificationMessageId:string|null};
-type EnquiryFilter={query?:string;type?:string};
 type ExportCursor={createdAt:string;id:string};
 const applicationColumns='id,data,status,created_at AS createdAt,notification_status AS notificationStatus,notification_sent_at AS notificationSentAt,notification_message_id AS notificationMessageId';
-const enquiryTypes=['Job enquiry','Future opportunities','Consultation','Country interest','with-resume'];
-function filterApplications(filter:EnquiryFilter){
- const conditions:string[]=[],bindings:string[]=[];
- const query=filter.query?.trim().slice(0,160)||'';
- if(query){conditions.push("instr(lower(id || ' ' || status || ' ' || created_at || ' ' || notification_status || ' ' || data),lower(?))>0");bindings.push(query)}
- if(filter.type==='with-resume')conditions.push("coalesce(json_extract(data,'$.resumeName'),'')<>''");
- else if(filter.type&&enquiryTypes.includes(filter.type)){conditions.push("json_extract(data,'$.type')=?");bindings.push(filter.type)}
- return {conditions,bindings};
+export async function getEnquiryFilterOptions(){
+ const db=env.DB;if(!db)throw Error('Database unavailable');
+ const catalog=await readCatalog();
+ // Only distinct recruitment metadata and aggregate counts, never candidate details.
+ const groups=await db.prepare("SELECT "+jobExpr+" AS job,"+titleExpr+" AS title,"+countryExpr+" AS country,coalesce(trim(cast(json_extract(data,'$.countryName') as text)),'') AS countryName,count(*) AS count FROM applications GROUP BY 1,2,3,4").all<EnquiryGroup>();
+ return makeFilterOptions(catalog.jobs,catalog.countries,groups.results);
+}
+async function filterApplications(filter:EnquiryFilter){
+ const db=env.DB;if(!db)throw Error('Database unavailable');
+ let rolePairs:string[][]=[];
+ if(filter.role){
+  const catalog=await readCatalog();
+  const pairs=await db.prepare("SELECT DISTINCT "+jobExpr+" AS job,"+titleExpr+" AS title FROM applications").all<RolePair>();
+  rolePairs=pairsForRole(filter.role,pairs.results,catalog.jobs);
+ }
+ return buildEnquiryWhere(filter,rolePairs);
 }
 const whereClause=(conditions:string[])=>conditions.length?' WHERE '+conditions.join(' AND '):'';
 const decodeApplications=(rows:ApplicationRow[])=>rows.map(r=>({...r,data:JSON.parse(r.data)}));
 export async function getApplicationsPage(filter:EnquiryFilter&{page?:number}){
  const db=env.DB;if(!db)throw Error('Database unavailable');
- const pageSize=25,{conditions,bindings}=filterApplications(filter),where=whereClause(conditions);
+ const pageSize=25,{conditions,bindings}=await filterApplications(filter),where=whereClause(conditions);
  const total=Number((await db.prepare('SELECT count(*) AS n FROM applications'+where).bind(...bindings).first<{n:number}>())?.n||0);
  const page=Math.min(Math.max(1,Math.floor(filter.page||1)),Math.max(1,Math.ceil(total/pageSize)));
  const result=await db.prepare('SELECT '+applicationColumns+' FROM applications'+where+' ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?').bind(...bindings,pageSize,(page-1)*pageSize).all<ApplicationRow>();
@@ -55,7 +63,7 @@ export async function getApplicationsPage(filter:EnquiryFilter&{page?:number}){
 }
 export async function getApplicationsExport(filter:EnquiryFilter,cursor?:ExportCursor){
  const db=env.DB;if(!db)throw Error('Database unavailable');
- const {conditions,bindings}=filterApplications(filter);
+ const {conditions,bindings}=await filterApplications(filter);
  if(cursor){conditions.push('(created_at < ? OR (created_at = ? AND id < ?))');bindings.push(cursor.createdAt,cursor.createdAt,cursor.id)}
  const result=await db.prepare('SELECT '+applicationColumns+' FROM applications'+whereClause(conditions)+' ORDER BY created_at DESC,id DESC LIMIT 101').bind(...bindings).all<ApplicationRow>();
  const page=result.results.slice(0,100),last=page.at(-1);
